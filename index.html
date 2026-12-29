@@ -1,0 +1,2158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CJK LocQA Lite — Game Localization QA Checker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-alt: #263349;
+      --bg-input: #0b1120;
+      --border: #334155;
+      --border-light: #475569;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: #f59e0b;
+      --warn-text: #fcd34d;
+      --c-untranslated: #f43f5e;
+      --c-placeholder: #a855f7;
+      --c-length: #f59e0b;
+      --c-kinsoku: #38bdf8;
+      --c-whitespace: #10b981;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans CJK SC", "Hiragino Sans", "Malgun Gothic", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-lite {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-panel-alt);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #334155;
+      border-color: #64748b;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+      border-color: #38bdf8;
+    }
+
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-top {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin: 0 0 12px;
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border-light);
+      border-radius: 8px;
+      padding: 20px 16px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.45);
+      transition: border-color 0.15s, background 0.15s;
+      cursor: pointer;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-sub {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .controls-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .field select,
+    .field input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-input);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+
+    .field select:focus,
+    .field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .dataset-meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .dataset-meta strong {
+      color: var(--text);
+    }
+
+    .notice-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .notice-banner.visible {
+      display: flex;
+    }
+
+    .error-banner {
+      display: none;
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid #f43f5e;
+      color: #fda4af;
+      font-size: 13px;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 1024px) {
+      .summary-strip {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      .summary-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .chip-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .chip-card:hover {
+      border-color: var(--border-light);
+      background: var(--bg-panel-alt);
+    }
+
+    .chip-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .chip-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .chip-count {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .lang-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0f172a;
+    }
+
+    .search-input {
+      min-width: 250px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    thead th {
+      background: rgba(15, 23, 42, 0.65);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.65);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .col-key {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      max-width: 210px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .col-lang {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .type-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      letter-spacing: 0.2px;
+    }
+
+    .type-untranslated {
+      background: rgba(244, 63, 94, 0.16);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+
+    .type-placeholder {
+      background: rgba(168, 85, 247, 0.16);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+
+    .type-length {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .type-kinsoku {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .type-whitespace {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .col-detail {
+      color: #cbd5e1;
+      min-width: 200px;
+      max-width: 290px;
+    }
+
+    .col-text {
+      min-width: 210px;
+      max-width: 340px;
+      word-break: break-word;
+      white-space: pre-wrap;
+      font-size: 13px;
+    }
+
+    .vis-marker {
+      display: inline-block;
+      padding: 0 4px;
+      margin: 0 1px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      background: rgba(244, 63, 94, 0.24);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+    }
+
+    .vis-nl {
+      display: inline-block;
+      padding: 0 3px;
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #94a3b8;
+    }
+
+    .vis-empty {
+      font-style: italic;
+      color: #f43f5e;
+      font-size: 12px;
+    }
+
+    .empty-state {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">CJK</div>
+        <div>
+          <h1>CJK LocQA <span class="badge-lite">Lite Edition</span></h1>
+          <p>Offline CJK Localization QA Checker for Game Developers (ZH / JA / KO)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="btnSample" class="btn-primary">Load Sample Data</button>
+        <button type="button" id="btnExportCSV" disabled>Export CSV Report</button>
+        <button type="button" id="btnExportHTML" disabled>Export HTML Report</button>
+      </div>
+    </header>
+
+    <div id="truncationNotice" class="notice-banner" role="status"></div>
+    <div id="errorNotice" class="error-banner" role="alert"></div>
+
+    <div class="grid-top">
+      <div class="panel">
+        <h2 class="panel-title">1. Import Translation Table</h2>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Import CSV or JSON translation file">
+          <div class="dropzone-title">Drag &amp; drop CSV or JSON file here</div>
+          <div class="dropzone-sub">CSV (key + language columns, RFC-4180, BOM/CRLF safe) or JSON ({key:{lang:text}} / {lang:{key:text}})</div>
+          <div class="dropzone-actions">
+            <button type="button" id="btnPickFile">Choose File…</button>
+            <button type="button" id="btnClear" disabled>Clear</button>
+          </div>
+          <input type="file" id="fileInput" accept=".csv,.json,text/csv,application/json" style="display:none">
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">2. QA Check Settings</h2>
+        <div class="controls-grid">
+          <div class="field">
+            <label for="sourceLangSelect">Source Language</label>
+            <select id="sourceLangSelect" disabled>
+              <option value="">— Load data first —</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="maxRatioInput">Max Expansion Ratio</label>
+            <input type="number" id="maxRatioInput" value="1.8" min="1.0" max="10.0" step="0.1">
+          </div>
+          <div class="field">
+            <label for="minRatioInput">Min Contraction Ratio</label>
+            <input type="number" id="minRatioInput" value="0.4" min="0.05" max="1.0" step="0.05">
+          </div>
+        </div>
+        <div id="datasetMeta" class="dataset-meta">
+          <span>Status: <strong>No dataset loaded</strong></span>
+          <span>Lite Limit: <strong>500 rows</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="summary-strip" id="summaryStrip">
+      <button type="button" class="chip-card active" data-filter-type="all">
+        <span class="chip-label"><span class="dot" style="background:#e2e8f0"></span>All Issues</span>
+        <span class="chip-count" id="count-all">0</span>
+      </button>
+      <button type="button" class="chip-card" data-filter-type="untranslated">
+        <span class="chip-label"><span class="dot" style="background:var(--c-untranslated)"></span>Untranslated</span>
+        <span class="chip-count" id="count-untranslated">0</span>
+      </button>
+      <button type="button" class="chip-card" data-filter-type="placeholder">
+        <span class="chip-label"><span class="dot" style="background:var(--c-placeholder)"></span>Placeholders</span>
+        <span class="chip-count" id="count-placeholder">0</span>
+      </button>
+      <button type="button" class="chip-card" data-filter-type="length">
+        <span class="chip-label"><span class="dot" style="background:var(--c-length)"></span>Length Ratio</span>
+        <span class="chip-count" id="count-length">0</span>
+      </button>
+      <button type="button" class="chip-card" data-filter-type="kinsoku">
+        <span class="chip-label"><span class="dot" style="background:var(--c-kinsoku)"></span>Kinsoku / Spacing</span>
+        <span class="chip-count" id="count-kinsoku">0</span>
+      </button>
+      <button type="button" class="chip-card" data-filter-type="whitespace">
+        <span class="chip-label"><span class="dot" style="background:var(--c-whitespace)"></span>Control / Space</span>
+        <span class="chip-count" id="count-whitespace">0</span>
+      </button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="lang-pills" id="langPills">
+        <button type="button" class="pill active" data-filter-lang="all">All Languages</button>
+      </div>
+      <input type="search" id="searchInput" class="search-input" placeholder="Filter by key, detail, or text…">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Lang</th>
+            <th>Type</th>
+            <th>Detail</th>
+            <th>Source Text</th>
+            <th>Target Text</th>
+          </tr>
+        </thead>
+        <tbody id="issuesTbody">
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <h3>No Translation Data Loaded</h3>
+                <p>Drop a CSV or JSON localization table above, or click <strong>Load Sample Data</strong> to inspect realistic game strings.</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      CJK LocQA Lite &bull; Runs 100% offline in your browser &bull; Zero network calls, zero telemetry
+    </footer>
+  </div>
+
+  <script id="core">
+    'use strict';
+
+    const LITE_ROW_LIMIT = 500;
+
+    const ISSUE_TYPES = {
+      UNTRANSLATED: 'untranslated',
+      PLACEHOLDER: 'placeholder',
+      LENGTH: 'length',
+      KINSOKU: 'kinsoku',
+      WHITESPACE: 'whitespace'
+    };
+
+    const ISSUE_LABELS = {
+      untranslated: 'Untranslated',
+      placeholder: 'Placeholder',
+      length: 'Length Ratio',
+      kinsoku: 'Kinsoku / Spacing',
+      whitespace: 'Control / Space'
+    };
+
+    // Known ISO-639 / BCP-47 base language codes for JSON format auto-detection
+    const KNOWN_LANG_BASES = new Set([
+      'en', 'zh', 'ja', 'jp', 'ko', 'kr', 'chs', 'cht', 'zho', 'jpn', 'kor',
+      'fr', 'de', 'es', 'it', 'pt', 'ru', 'pl', 'nl', 'sv', 'da', 'fi', 'no',
+      'nb', 'nn', 'cs', 'hu', 'ro', 'el', 'tr', 'uk', 'ar', 'he', 'hi', 'th',
+      'vi', 'id', 'ms', 'tl', 'bg', 'hr', 'sk', 'sl', 'sr', 'lt', 'lv', 'et',
+      'english', 'chinese', 'japanese', 'korean', 'french', 'german', 'spanish'
+    ]);
+
+    const LANG_CODE_RE = /^[a-zA-Z]{2,3}(?:[-_][a-zA-Z0-9]{2,8}){0,2}$/;
+
+    function getLangFamily(lang) {
+      if (!lang) return '';
+      const norm = String(lang).trim().toLowerCase();
+      if (/^(?:zh|chs|cht|zho|cmn)(?:$|[-_])|chinese/.test(norm)) return 'zh';
+      if (/^(?:ja|jp|jpn)(?:$|[-_])|japanese/.test(norm)) return 'ja';
+      if (/^(?:ko|kr|kor)(?:$|[-_])|korean/.test(norm)) return 'ko';
+      if (/^(?:en|eng)(?:$|[-_])|english/.test(norm)) return 'en';
+      return norm.split(/[-_]/)[0];
+    }
+
+    function isCJKLang(lang) {
+      const fam = getLangFamily(lang);
+      return fam === 'zh' || fam === 'ja' || fam === 'ko';
+    }
+
+    function isLikelyLangKey(key) {
+      if (!key || typeof key !== 'string') return false;
+      const trimmed = key.trim();
+      const lower = trimmed.toLowerCase();
+      if (KNOWN_LANG_BASES.has(lower)) return true;
+      if (!LANG_CODE_RE.test(trimmed)) return false;
+      const base = lower.split(/[-_]/)[0];
+      return KNOWN_LANG_BASES.has(base);
+    }
+
+    // Fast Unicode code point length (avoids Array.from allocation for pure BMP strings)
+    const SURROGATE_RE = /[\uD800-\uDFFF]/;
+    function charLength(str) {
+      if (!str) return 0;
+      if (!SURROGATE_RE.test(str)) return str.length;
+      let count = 0;
+      for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code >= 0xD800 && code <= 0xDBFF && i + 1 < str.length) {
+          const next = str.charCodeAt(i + 1);
+          if (next >= 0xDC00 && next <= 0xDFFF) i++;
+        }
+        count++;
+      }
+      return count;
+    }
+
+    /**
+     * Convert literal escape sequences (\n -> newline, \t -> tab, \\ -> backslash)
+     * to real characters, consistent with godot-plugin table_io.gd unescape_cell.
+     */
+    function unescapeCell(str) {
+      if (!str || str.indexOf('\\') === -1) return str;
+      let out = '';
+      let start = 0;
+      const len = str.length;
+      for (let i = 0; i < len; i++) {
+        if (str.charCodeAt(i) === 92 && i + 1 < len) { // '\\'
+          const next = str.charCodeAt(i + 1);
+          let rep = null;
+          if (next === 110) rep = '\n';      // 'n'
+          else if (next === 116) rep = '\t'; // 't'
+          else if (next === 92) rep = '\\';  // '\\'
+          if (rep !== null) {
+            out += str.slice(start, i) + rep;
+            i++;
+            start = i + 1;
+          }
+        }
+      }
+      return start === 0 ? str : (start < len ? out + str.slice(start) : out);
+    }
+
+    /**
+     * Parse RFC-4180 CSV with BOM, CRLF/LF, quoted fields, commas & newlines inside quotes.
+     * Preserves explicit \r inside quoted fields while stripping unquoted CRLF row delimiters.
+     */
+    function parseCSV(input, options) {
+      if (typeof input !== 'string') {
+        throw new Error('CSV input must be a string.');
+      }
+      const doUnescape = !options || options.unescape !== false;
+      let text = input;
+      if (text.charCodeAt(0) === 0xFEFF) {
+        text = text.slice(1);
+      }
+
+      const len = text.length;
+      const rawRows = [];
+      let row = [];
+      let i = 0;
+
+      while (i < len) {
+        const ch = text.charCodeAt(i);
+
+        if (ch === 34) { // '"'
+          i++; // skip opening quote
+          let start = i;
+          let chunks = null;
+          while (i < len) {
+            if (text.charCodeAt(i) === 34) {
+              if (i + 1 < len && text.charCodeAt(i + 1) === 34) {
+                // Escaped quote ""
+                if (!chunks) chunks = [];
+                chunks.push(text.slice(start, i + 1));
+                i += 2;
+                start = i;
+              } else {
+                break;
+              }
+            } else {
+              i++;
+            }
+          }
+          const field = chunks ? (chunks.push(text.slice(start, i)), chunks.join('')) : text.slice(start, i);
+          if (i < len && text.charCodeAt(i) === 34) i++; // closing quote
+          // Skip optional spaces up to delimiter/newline if malformed trailing chars exist
+          while (i < len) {
+            const c = text.charCodeAt(i);
+            if (c === 44 || c === 10 || c === 13) break;
+            i++;
+          }
+          row.push(field);
+
+          if (i < len && text.charCodeAt(i) === 44) { // ','
+            i++;
+            if (i === len) row.push('');
+          } else if (i < len) {
+            if (text.charCodeAt(i) === 13) i++;
+            if (i < len && text.charCodeAt(i) === 10) i++;
+            rawRows.push(row);
+            row = [];
+          } else {
+            rawRows.push(row);
+            row = [];
+          }
+        } else {
+          // Unquoted field
+          const start = i;
+          while (i < len) {
+            const c = text.charCodeAt(i);
+            if (c === 44 || c === 10 || c === 13) break;
+            i++;
+          }
+          row.push(text.slice(start, i));
+
+          if (i < len && text.charCodeAt(i) === 44) {
+            i++;
+            if (i === len) row.push('');
+          } else if (i < len) {
+            if (text.charCodeAt(i) === 13) i++;
+            if (i < len && text.charCodeAt(i) === 10) i++;
+            rawRows.push(row);
+            row = [];
+          } else {
+            rawRows.push(row);
+            row = [];
+          }
+        }
+      }
+
+      if (row.length > 0) {
+        rawRows.push(row);
+      }
+
+      // Drop trailing completely empty line
+      while (rawRows.length > 0) {
+        const last = rawRows[rawRows.length - 1];
+        if (last.length === 1 && last[0] === '') {
+          rawRows.pop();
+        } else {
+          break;
+        }
+      }
+
+      if (rawRows.length === 0) {
+        throw new Error('CSV file is empty.');
+      }
+
+      const header = rawRows[0].map(h => h.trim());
+      if (header.length < 2) {
+        throw new Error('CSV header must contain a key column and at least one language column.');
+      }
+
+      const languages = header.slice(1).filter(Boolean);
+      const rows = [];
+
+      for (let r = 1; r < rawRows.length; r++) {
+        const cells = rawRows[r];
+        if (cells.length === 1 && cells[0].trim() === '') continue;
+        const key = (cells[0] !== undefined ? cells[0] : '').trim();
+        if (!key && cells.every(c => c.trim() === '')) continue;
+
+        const values = {};
+        for (let c = 0; c < languages.length; c++) {
+          const val = cells[c + 1];
+          values[languages[c]] = val !== undefined ? (doUnescape ? unescapeCell(val) : val) : '';
+        }
+        rows.push({ key, values });
+      }
+
+      return {
+        format: 'csv',
+        languages,
+        rows
+      };
+    }
+
+    /**
+     * Parse JSON table in either {key: {lang: text}} or {lang: {key: text}} layout (auto-detected).
+     */
+    function parseJSONTable(input, options) {
+      const doUnescape = !options || options.unescape !== false;
+      let data = input;
+      if (typeof input === 'string') {
+        const clean = input.charCodeAt(0) === 0xFEFF ? input.slice(1) : input;
+        data = JSON.parse(clean);
+      }
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('JSON root must be an object mapping keys and languages.');
+      }
+
+      const outerKeys = Object.keys(data);
+      if (outerKeys.length === 0) {
+        return { format: 'json', layout: 'key-first', languages: [], rows: [] };
+      }
+
+      const innerKeySet = new Set();
+      for (let i = 0; i < outerKeys.length; i++) {
+        const val = data[outerKeys[i]];
+        if (!val || typeof val !== 'object' || Array.isArray(val)) {
+          throw new Error('JSON must be a 2-level nested object: {key: {lang: text}} or {lang: {key: text}}.');
+        }
+        const subKeys = Object.keys(val);
+        for (let j = 0; j < subKeys.length; j++) {
+          innerKeySet.add(subKeys[j]);
+        }
+      }
+
+      const innerKeys = Array.from(innerKeySet);
+      if (innerKeys.length === 0) {
+        return { format: 'json', layout: 'key-first', languages: [], rows: [] };
+      }
+
+      let outerLangMatches = 0;
+      for (let i = 0; i < outerKeys.length; i++) {
+        if (isLikelyLangKey(outerKeys[i])) outerLangMatches++;
+      }
+
+      let innerLangMatches = 0;
+      for (let i = 0; i < innerKeys.length; i++) {
+        if (isLikelyLangKey(innerKeys[i])) innerLangMatches++;
+      }
+
+      const outerRatio = outerLangMatches / outerKeys.length;
+      const innerRatio = innerLangMatches / innerKeys.length;
+
+      let isLangFirst = false;
+      if (outerRatio > innerRatio) {
+        isLangFirst = true;
+      } else if (innerRatio > outerRatio) {
+        isLangFirst = false;
+      } else {
+        // Tie-breaker: language count is typically smaller than string key count
+        isLangFirst = outerKeys.length < innerKeys.length && outerRatio >= 0.5;
+      }
+
+      if (isLangFirst) {
+        const languages = outerKeys;
+        const rows = innerKeys.map(key => {
+          const values = {};
+          for (let i = 0; i < languages.length; i++) {
+            const lang = languages[i];
+            const raw = data[lang] && data[lang][key];
+            const str = raw === undefined || raw === null ? '' : String(raw);
+            values[lang] = doUnescape ? unescapeCell(str) : str;
+          }
+          return { key, values };
+        });
+        return { format: 'json', layout: 'lang-first', languages, rows };
+      } else {
+        const languages = innerKeys;
+        const rows = outerKeys.map(key => {
+          const entry = data[key] || {};
+          const values = {};
+          for (let i = 0; i < languages.length; i++) {
+            const lang = languages[i];
+            const raw = entry[lang];
+            const str = raw === undefined || raw === null ? '' : String(raw);
+            values[lang] = doUnescape ? unescapeCell(str) : str;
+          }
+          return { key, values };
+        });
+        return { format: 'json', layout: 'key-first', languages, rows };
+      }
+    }
+
+    function parseInput(content, filename, options) {
+      const name = (filename || '').toLowerCase();
+      const trimmed = typeof content === 'string' ? content.replace(/^\uFEFF/, '').trimStart() : '';
+      if (name.endsWith('.json') || (!name.endsWith('.csv') && trimmed.startsWith('{'))) {
+        return parseJSONTable(content, options);
+      }
+      return parseCSV(content, options);
+    }
+
+    /**
+     * Extract placeholders:
+     * - {0}, {name}, {item.count}
+     * - %s, %d, %i, %u, %f, %1$s, %02d, %.1f (skipping %% escaped literal percent)
+     * - BBCode tags: [b], [/b], [i], [/i], [u], [/u], [s], [/s], [color=...], [/color], [size=...], [/size], [icon=...], [url=...], [/url]
+     */
+    const PLACEHOLDER_COMBINED_RE = /%%|(\{[^{}\r\n]+\}|%(?:\d+\$)?[-+0#]*(?:\d+)?(?:\.\d+)?(?:ll|[hlz])?[sdifuxXc]|\[\/?(?:b|i|u|s|sub|sup|code|quote|img|url(?:=[^\]\r\n]+)?|color(?:=[^\]\r\n]+)?|size(?:=[^\]\r\n]+)?|font(?:=[^\]\r\n]+)?|style(?:=[^\]\r\n]+)?|icon(?:=[^\]\r\n]+)?|sprite(?:=[^\]\r\n]+)?)\])/gi;
+
+    function extractPlaceholders(text) {
+      if (!text) return [];
+      const tokens = [];
+      PLACEHOLDER_COMBINED_RE.lastIndex = 0;
+      let match;
+      while ((match = PLACEHOLDER_COMBINED_RE.exec(text)) !== null) {
+        if (match[1]) {
+          // Normalize BBCode tag case while keeping curly/printf exact case
+          const tok = match[1];
+          if (tok.charCodeAt(0) === 91) { // '['
+            tokens.push(tok.toLowerCase());
+          } else {
+            tokens.push(tok);
+          }
+        }
+      }
+      return tokens;
+    }
+
+    function stripPlaceholders(text) {
+      if (!text) return '';
+      PLACEHOLDER_COMBINED_RE.lastIndex = 0;
+      return text.replace(PLACEHOLDER_COMBINED_RE, (full, captured) => (captured ? ' ' : '%'));
+    }
+
+    // Ignore pure numbers, punctuation, symbols, placeholders, or very short tokens (<4 letters)
+    const NON_LETTER_RE = /[^A-Za-z\u00C0-\u024F\u0400-\u04FF\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7AF]+/g;
+    function isIgnorableIdenticalToken(source) {
+      const stripped = stripPlaceholders(source).trim();
+      if (charLength(stripped) < 4) return true;
+      const lettersOnly = stripped.replace(NON_LETTER_RE, '');
+      return charLength(lettersOnly) < 4;
+    }
+
+    // Long ASCII sentence inside CJK target: >= 4 alphabetic words and >= 18 chars in run
+    const ASCII_RUN_RE = /[A-Za-z][A-Za-z0-9,'";:\- ]*[A-Za-z.!?]/g;
+    const ASCII_WORD_RE = /[A-Za-z]{2,}|[AI]/g;
+
+    function findLongAsciiSentence(target) {
+      const cleaned = stripPlaceholders(target);
+      ASCII_RUN_RE.lastIndex = 0;
+      let m;
+      while ((m = ASCII_RUN_RE.exec(cleaned)) !== null) {
+        const segment = m[0].trim();
+        if (segment.length >= 18) {
+          const words = segment.match(ASCII_WORD_RE);
+          if (words && words.length >= 4) {
+            return segment;
+          }
+        }
+      }
+      return null;
+    }
+
+    function checkUntranslated(source, target, targetLang, cachedIgnorable) {
+      if (!source || source.trim().length === 0) return null;
+
+      if (!target || target.trim().length === 0) {
+        return {
+          type: ISSUE_TYPES.UNTRANSLATED,
+          subtype: 'empty',
+          detail: 'Target translation is empty'
+        };
+      }
+
+      const srcTrim = source.trim();
+      const tgtTrim = target.trim();
+
+      if (srcTrim === tgtTrim) {
+        const ignorable = cachedIgnorable !== undefined ? cachedIgnorable : isIgnorableIdenticalToken(source);
+        if (!ignorable) {
+          return {
+            type: ISSUE_TYPES.UNTRANSLATED,
+            subtype: 'identical',
+            detail: 'Target is identical to source text'
+          };
+        }
+        return null;
+      }
+
+      if (isCJKLang(targetLang)) {
+        const asciiResidue = findLongAsciiSentence(target);
+        if (asciiResidue) {
+          const preview = asciiResidue.length > 42 ? asciiResidue.slice(0, 39) + '...' : asciiResidue;
+          return {
+            type: ISSUE_TYPES.UNTRANSLATED,
+            subtype: 'ascii_residue',
+            detail: 'Untranslated ASCII sentence in CJK target: "' + preview + '"'
+          };
+        }
+      }
+
+      return null;
+    }
+
+    function buildMultiset(tokens) {
+      const counts = new Map();
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+      return counts;
+    }
+
+    function checkPlaceholders(source, target, cachedSourceCounts) {
+      if (!target || target.trim().length === 0) return null;
+
+      const srcCounts = cachedSourceCounts || buildMultiset(extractPlaceholders(source));
+      const tgtTokens = extractPlaceholders(target);
+      if (srcCounts.size === 0 && tgtTokens.length === 0) return null;
+
+      const tgtCounts = buildMultiset(tgtTokens);
+      const missing = [];
+      const extra = [];
+
+      srcCounts.forEach((sCount, tok) => {
+        const tCount = tgtCounts.get(tok) || 0;
+        for (let k = tCount; k < sCount; k++) {
+          missing.push(tok);
+        }
+      });
+
+      tgtCounts.forEach((tCount, tok) => {
+        const sCount = srcCounts.get(tok) || 0;
+        for (let k = sCount; k < tCount; k++) {
+          extra.push(tok);
+        }
+      });
+
+      if (missing.length === 0 && extra.length === 0) return null;
+
+      const parts = [];
+      if (missing.length > 0) parts.push('Missing: ' + missing.join(', '));
+      if (extra.length > 0) parts.push('Extra: ' + extra.join(', '));
+
+      return {
+        type: ISSUE_TYPES.PLACEHOLDER,
+        missing,
+        extra,
+        detail: parts.join(' | ')
+      };
+    }
+
+    function checkLengthExpansion(source, target, options, cachedSrcLen) {
+      if (!source || !target || target.trim().length === 0) return null;
+      const maxRatio = (options && options.maxRatio !== undefined) ? Number(options.maxRatio) : 1.8;
+      const minRatio = (options && options.minRatio !== undefined) ? Number(options.minRatio) : 0.4;
+      const minSourceLen = (options && options.minSourceLength !== undefined) ? Number(options.minSourceLength) : 4;
+
+      const srcLen = cachedSrcLen !== undefined ? cachedSrcLen : charLength(source);
+      if (srcLen < minSourceLen) return null;
+
+      const tgtLen = charLength(target);
+      const ratio = tgtLen / srcLen;
+
+      if (ratio > maxRatio) {
+        return {
+          type: ISSUE_TYPES.LENGTH,
+          subtype: 'expansion',
+          ratio,
+          detail: 'Length ratio ' + ratio.toFixed(2) + 'x exceeds max ' + maxRatio + 'x (' + tgtLen + ' vs ' + srcLen + ' chars)'
+        };
+      }
+
+      if (ratio < minRatio) {
+        return {
+          type: ISSUE_TYPES.LENGTH,
+          subtype: 'contraction',
+          ratio,
+          detail: 'Length ratio ' + ratio.toFixed(2) + 'x below min ' + minRatio + 'x (' + tgtLen + ' vs ' + srcLen + ' chars)'
+        };
+      }
+
+      return null;
+    }
+
+    // Kinsoku & spacing patterns
+    // zh/ja line-start forbidden punctuation after explicit \n: 、。！？：；）」』】·…,.!?:; plus fullwidth ，．・》
+    const ZH_JA_LINE_START_FORBIDDEN_RE = /^[ \t\u3000]*([、，。．！？：；）」』】》·・…,.!?:;])/;
+    // zh/ja line-end forbidden opening brackets before explicit \n: （「『【 plus 《(
+    const ZH_JA_LINE_END_FORBIDDEN_RE = /([（「『【《(])[ \t\u3000]*$/;
+    // zh/ja space before CJK closing/sentence punctuation
+    const ZH_JA_SPACE_BEFORE_PUNCT_RE = /[ \t]+([、，。．！？：；）」』】》·・…])|\u3000+([、，。．！？：；）」』】》·・])/;
+
+    // ko double spaces and space before sentence/closing punctuation
+    const KO_DOUBLE_SPACE_RE = / {2,}/;
+    const KO_SPACE_BEFORE_PUNCT_RE = /(?:^|[^\s])[ \t]+([.,!?:;\)\]\}、，。．！？：；）」』】…])/;
+
+    function checkKinsoku(target, targetLang) {
+      if (!target || target.length === 0) return [];
+      const fam = getLangFamily(targetLang);
+      const issues = [];
+
+      if (fam === 'zh' || fam === 'ja') {
+        if (target.indexOf('\n') !== -1) {
+          const normalized = target.indexOf('\r') !== -1 ? target.replace(/\r\n/g, '\n') : target;
+          const lines = normalized.split('\n');
+
+          for (let i = 0; i < lines.length; i++) {
+            if (i > 0) {
+              const startMatch = ZH_JA_LINE_START_FORBIDDEN_RE.exec(lines[i]);
+              if (startMatch) {
+                issues.push({
+                  type: ISSUE_TYPES.KINSOKU,
+                  subtype: 'line_start',
+                  detail: 'Kinsoku line-start forbidden punctuation "' + startMatch[1] + '" at line ' + (i + 1)
+                });
+              }
+            }
+            if (i < lines.length - 1) {
+              const endMatch = ZH_JA_LINE_END_FORBIDDEN_RE.exec(lines[i]);
+              if (endMatch) {
+                issues.push({
+                  type: ISSUE_TYPES.KINSOKU,
+                  subtype: 'line_end',
+                  detail: 'Kinsoku line-end forbidden opening bracket "' + endMatch[1] + '" at end of line ' + (i + 1)
+                });
+              }
+            }
+          }
+        }
+
+        const spaceMatch = ZH_JA_SPACE_BEFORE_PUNCT_RE.exec(target);
+        if (spaceMatch) {
+          const ch = spaceMatch[1] || spaceMatch[2];
+          issues.push({
+            type: ISSUE_TYPES.KINSOKU,
+            subtype: 'space_before_punct',
+            detail: 'Space before CJK punctuation "' + ch + '"'
+          });
+        }
+      } else if (fam === 'ko') {
+        if (KO_DOUBLE_SPACE_RE.test(target)) {
+          issues.push({
+            type: ISSUE_TYPES.KINSOKU,
+            subtype: 'double_space',
+            detail: 'Double space detected in Korean text'
+          });
+        }
+        const koPunctMatch = KO_SPACE_BEFORE_PUNCT_RE.exec(target);
+        if (koPunctMatch) {
+          issues.push({
+            type: ISSUE_TYPES.KINSOKU,
+            subtype: 'space_before_punct',
+            detail: 'Space before punctuation "' + koPunctMatch[1] + '" in Korean text'
+          });
+        }
+      }
+
+      return issues;
+    }
+
+    // Control characters excluding \n (0x0A) and \r (0x0D handled separately)
+    const CONTROL_CHAR_RE = /[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/;
+    const LEADING_WS_RE = /^[ \t\n\u00A0\u3000]/;
+    const TRAILING_WS_RE = /[ \t\n\u00A0\u3000]$/;
+
+    function checkWhitespaceAndControl(target) {
+      if (!target || target.length === 0) return [];
+      const issues = [];
+
+      if (target.indexOf('\r') !== -1) {
+        issues.push({
+          type: ISSUE_TYPES.WHITESPACE,
+          subtype: 'stray_cr',
+          detail: 'Stray carriage return (\\r) character'
+        });
+      }
+
+      const ctrlMatch = CONTROL_CHAR_RE.exec(target);
+      if (ctrlMatch) {
+        const code = ctrlMatch[0].charCodeAt(0);
+        const hex = '0x' + code.toString(16).toUpperCase().padStart(2, '0');
+        const label = code === 9 ? 'tab (\\t, 0x09)' : hex;
+        issues.push({
+          type: ISSUE_TYPES.WHITESPACE,
+          subtype: 'control_char',
+          detail: 'Disallowed control character ' + label
+        });
+      }
+
+      // Check leading/trailing whitespace after stripping \r so \r alone isn't double-reported as whitespace
+      const withoutCR = target.indexOf('\r') !== -1 ? target.replace(/\r/g, '') : target;
+      if (withoutCR.length > 0) {
+        const hasLead = LEADING_WS_RE.test(withoutCR);
+        const hasTrail = TRAILING_WS_RE.test(withoutCR);
+        if (hasLead || hasTrail) {
+          const where = hasLead && hasTrail ? 'Leading and trailing' : (hasLead ? 'Leading' : 'Trailing');
+          issues.push({
+            type: ISSUE_TYPES.WHITESPACE,
+            subtype: 'edge_whitespace',
+            detail: where + ' whitespace detected'
+          });
+        }
+      }
+
+      return issues;
+    }
+
+    function checkEntry(key, source, target, targetLang, options, sourceCache) {
+      const results = [];
+      const src = source === undefined || source === null ? '' : String(source);
+      const tgt = target === undefined || target === null ? '' : String(target);
+
+      const u = checkUntranslated(src, tgt, targetLang, sourceCache && sourceCache.ignorableIdentical);
+      if (u) {
+        results.push(Object.assign({ key, lang: targetLang, source: src, target: tgt }, u));
+      }
+
+      const p = checkPlaceholders(src, tgt, sourceCache && sourceCache.placeholderCounts);
+      if (p) {
+        results.push(Object.assign({ key, lang: targetLang, source: src, target: tgt }, p));
+      }
+
+      const l = checkLengthExpansion(src, tgt, options, sourceCache && sourceCache.srcLen);
+      if (l) {
+        results.push(Object.assign({ key, lang: targetLang, source: src, target: tgt }, l));
+      }
+
+      const kList = checkKinsoku(tgt, targetLang);
+      for (let i = 0; i < kList.length; i++) {
+        results.push(Object.assign({ key, lang: targetLang, source: src, target: tgt }, kList[i]));
+      }
+
+      const wList = checkWhitespaceAndControl(tgt);
+      for (let i = 0; i < wList.length; i++) {
+        results.push(Object.assign({ key, lang: targetLang, source: src, target: tgt }, wList[i]));
+      }
+
+      return results;
+    }
+
+    /**
+     * Run all QA checks on a parsed table ({ languages, rows }).
+     * Options:
+     * - sourceLang: string (default languages[0])
+     * - maxRatio: number (default 1.8)
+     * - minRatio: number (default 0.4)
+     * - rowLimit: number (default LITE_ROW_LIMIT; pass Infinity or custom number in headless tests)
+     */
+    function runQA(table, options) {
+      if (!table || !Array.isArray(table.rows) || !Array.isArray(table.languages)) {
+        throw new Error('Invalid translation table supplied to runQA.');
+      }
+
+      const opts = options || {};
+      const languages = table.languages;
+      const sourceLang = (opts.sourceLang && languages.indexOf(opts.sourceLang) !== -1)
+        ? opts.sourceLang
+        : (languages[0] || '');
+
+      const targetLangs = languages.filter(l => l !== sourceLang);
+      const limit = opts.rowLimit !== undefined ? opts.rowLimit : LITE_ROW_LIMIT;
+
+      const totalRows = table.rows.length;
+      const truncated = totalRows > limit;
+      const processedRows = truncated ? limit : totalRows;
+
+      const issues = [];
+      const summary = {
+        total: 0,
+        untranslated: 0,
+        placeholder: 0,
+        length: 0,
+        kinsoku: 0,
+        whitespace: 0
+      };
+      const byLang = {};
+      for (let i = 0; i < targetLangs.length; i++) {
+        byLang[targetLangs[i]] = 0;
+      }
+
+      for (let r = 0; r < processedRows; r++) {
+        const row = table.rows[r];
+        const key = row.key;
+        const rawSource = row.values[sourceLang];
+        const source = rawSource === undefined || rawSource === null ? '' : String(rawSource);
+
+        // Precompute source metrics once per row
+        const sourceCache = {
+          srcLen: charLength(source),
+          ignorableIdentical: isIgnorableIdenticalToken(source),
+          placeholderCounts: buildMultiset(extractPlaceholders(source))
+        };
+
+        for (let c = 0; c < targetLangs.length; c++) {
+          const lang = targetLangs[c];
+          const target = row.values[lang];
+          const cellIssues = checkEntry(key, source, target, lang, opts, sourceCache);
+          for (let k = 0; k < cellIssues.length; k++) {
+            const iss = cellIssues[k];
+            issues.push(iss);
+            summary.total++;
+            summary[iss.type] = (summary[iss.type] || 0) + 1;
+            byLang[lang] = (byLang[lang] || 0) + 1;
+          }
+        }
+      }
+
+      return {
+        sourceLang,
+        targetLangs,
+        totalRows,
+        processedRows,
+        truncated,
+        rowLimit: limit,
+        summary,
+        byLang,
+        issues
+      };
+    }
+
+    function escapeHTML(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function csvEscapeCell(val) {
+      const s = val === undefined || val === null ? '' : String(val);
+      if (/[",\r\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function issuesToCSV(qaResult) {
+      const header = ['key', 'lang', 'type', 'detail', 'source', 'target'];
+      const lines = [header.join(',')];
+      const list = (qaResult && qaResult.issues) || [];
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        lines.push([
+          csvEscapeCell(it.key),
+          csvEscapeCell(it.lang),
+          csvEscapeCell(it.type),
+          csvEscapeCell(it.detail),
+          csvEscapeCell(it.source),
+          csvEscapeCell(it.target)
+        ].join(','));
+      }
+      return '\uFEFF' + lines.join('\r\n') + '\r\n';
+    }
+
+    function issuesToHTMLReport(qaResult, datasetName) {
+      const title = escapeHTML(datasetName || 'Localization QA Report');
+      const s = qaResult.summary;
+      const rowsHtml = qaResult.issues.map(it => (
+        '<tr>' +
+          '<td class="mono">' + escapeHTML(it.key) + '</td>' +
+          '<td class="mono">' + escapeHTML(it.lang) + '</td>' +
+          '<td><span class="badge b-' + escapeHTML(it.type) + '">' + escapeHTML(ISSUE_LABELS[it.type] || it.type) + '</span></td>' +
+          '<td>' + escapeHTML(it.detail) + '</td>' +
+          '<td class="pre">' + escapeHTML(it.source) + '</td>' +
+          '<td class="pre">' + escapeHTML(it.target) + '</td>' +
+        '</tr>'
+      )).join('\n');
+
+      const truncBanner = qaResult.truncated
+        ? '<div class="warn">Lite Edition Notice: Processed ' + qaResult.processedRows + ' of ' + qaResult.totalRows + ' rows (LITE_ROW_LIMIT = ' + qaResult.rowLimit + ').</div>'
+        : '';
+
+      return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n' +
+        '<title>CJK LocQA Report — ' + title + '</title>\n' +
+        '<style>\n' +
+        'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#f1f5f9;margin:0;padding:28px;font-size:13.5px;line-height:1.5}\n' +
+        'h1{margin:0 0 6px;font-size:20px} .meta{color:#94a3b8;margin-bottom:18px;font-size:12.5px}\n' +
+        '.warn{background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#fcd34d;padding:10px 14px;border-radius:7px;margin-bottom:16px}\n' +
+        '.cards{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}\n' +
+        '.card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:10px 14px;min-width:130px}\n' +
+        '.card .lbl{font-size:11px;color:#94a3b8;text-transform:uppercase} .card .num{font-size:20px;font-weight:700;margin-top:2px}\n' +
+        'table{width:100%;border-collapse:collapse;background:#1e293b;border:1px solid #334155;border-radius:8px;overflow:hidden}\n' +
+        'th{background:#0b1120;color:#94a3b8;text-align:left;padding:10px 12px;font-size:11.5px;text-transform:uppercase;border-bottom:1px solid #334155}\n' +
+        'td{padding:9px 12px;border-bottom:1px solid #293548;vertical-align:top}\n' +
+        '.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}\n' +
+        '.pre{white-space:pre-wrap;word-break:break-word}\n' +
+        '.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700}\n' +
+        '.b-untranslated{background:rgba(244,63,94,0.2);color:#fda4af}\n' +
+        '.b-placeholder{background:rgba(168,85,247,0.2);color:#d8b4fe}\n' +
+        '.b-length{background:rgba(245,158,11,0.2);color:#fcd34d}\n' +
+        '.b-kinsoku{background:rgba(56,189,248,0.2);color:#7dd3fc}\n' +
+        '.b-whitespace{background:rgba(16,185,129,0.2);color:#6ee7b7}\n' +
+        '</style>\n</head>\n<body>\n' +
+        '<h1>CJK LocQA Report — ' + title + '</h1>\n' +
+        '<div class="meta">Source language: <strong>' + escapeHTML(qaResult.sourceLang) + '</strong> &bull; ' +
+        'Target languages: <strong>' + escapeHTML(qaResult.targetLangs.join(', ')) + '</strong> &bull; ' +
+        'Rows checked: <strong>' + qaResult.processedRows + ' / ' + qaResult.totalRows + '</strong></div>\n' +
+        truncBanner +
+        '<div class="cards">' +
+          '<div class="card"><div class="lbl">Total Issues</div><div class="num">' + s.total + '</div></div>' +
+          '<div class="card"><div class="lbl">Untranslated</div><div class="num">' + s.untranslated + '</div></div>' +
+          '<div class="card"><div class="lbl">Placeholders</div><div class="num">' + s.placeholder + '</div></div>' +
+          '<div class="card"><div class="lbl">Length Ratio</div><div class="num">' + s.length + '</div></div>' +
+          '<div class="card"><div class="lbl">Kinsoku / Spacing</div><div class="num">' + s.kinsoku + '</div></div>' +
+          '<div class="card"><div class="lbl">Control / Space</div><div class="num">' + s.whitespace + '</div></div>' +
+        '</div>\n' +
+        '<table>\n<thead><tr><th>Key</th><th>Lang</th><th>Type</th><th>Detail</th><th>Source Text</th><th>Target Text</th></tr></thead>\n' +
+        '<tbody>\n' + (rowsHtml || '<tr><td colspan="6" style="text-align:center;color:#94a3b8">No issues found.</td></tr>') + '\n</tbody>\n</table>\n' +
+        '</body>\n</html>';
+    }
+
+    /**
+     * Built-in realistic RPG game sample dataset with clean rows + planted errors across all check categories.
+     */
+    function getSampleData() {
+      return {
+        format: 'sample',
+        languages: ['en', 'zh', 'ja', 'ko'],
+        rows: [
+          // --- Clean rows (including short tokens / numbers / placeholders) ---
+          {
+            key: 'ui.hud.hp_short',
+            values: { en: 'HP', zh: 'HP', ja: 'HP', ko: 'HP' }
+          },
+          {
+            key: 'ui.hud.ratio_num',
+            values: { en: '{0} / {1}', zh: '{0} / {1}', ja: '{0} / {1}', ko: '{0} / {1}' }
+          },
+          {
+            key: 'ui.title.welcome',
+            values: {
+              en: 'Welcome back, hero!',
+              zh: '欢迎归来，英勇的冒险者！',
+              ja: 'おかえりなさい、勇者よ！',
+              ko: '돌아오신 것을 환영합니다, 용사여!'
+            }
+          },
+          {
+            key: 'sys.combat.heal_item',
+            values: {
+              en: 'Restored {0} HP to {name}.',
+              zh: '为{name}恢复了{0}点生命值。',
+              ja: '{name}のHPが{0}回復した。',
+              ko: '{name}의 체력을 {0} 회복했습니다.'
+            }
+          },
+          {
+            key: 'dlg.elder.intro_clean',
+            values: {
+              en: '…Listen closely.\nThe seal of Aethelgard is weakening.',
+              zh: '……仔细听好。\n艾瑟尔加德的远古封印正在减弱。',
+              ja: '…よく聞くのだ。\nエセルガルドの封印が弱まっておる。',
+              ko: '…잘 들어라.\n에셀가드의 봉인이 약해지고 있다.'
+            }
+          },
+
+          // --- Planted Untranslated Residue (5 issues) ---
+          {
+            key: 'ui.menu.new_game',
+            values: {
+              en: 'Start New Adventure',
+              zh: '开始新的冒险之旅',
+              ja: 'Start New Adventure', // [1] identical to source (ja)
+              ko: '새로운 모험 시작하기'
+            }
+          },
+          {
+            key: 'ui.settings.reset',
+            values: {
+              en: 'Restore Defaults',
+              zh: '', // [2] empty target (zh)
+              ja: '初期設定に戻す',
+              ko: 'Restore Defaults' // [3] identical to source (ko)
+            }
+          },
+          {
+            key: 'combat.err.no_mana',
+            values: {
+              en: 'Not enough mana! Drink an ether potion to recover.',
+              zh: '法力不足！You need more mana to cast this spell.', // [4] long ASCII sentence (zh)
+              ja: 'MPが足りません！エーテル薬を飲んで回復してください。',
+              ko: '마나가 부족합니다! 에테르 물약을 마셔 회복하세요.'
+            }
+          },
+          {
+            key: 'quest.guild.report',
+            values: {
+              en: 'Quest done! Visit the guild master.',
+              zh: '任务已完成！请前往公会会长处领取奖励。',
+              ja: 'クエスト達成！Visit the guild master for your reward.', // [5] long ASCII sentence (ja)
+              ko: '퀘스트 완료! 길드 마스터를 찾아가세요.'
+            }
+          },
+
+          // --- Planted Placeholder Mismatches (5 issues) ---
+          {
+            key: 'msg.party.join',
+            values: {
+              en: '[b]{player}[/b] joined the party!',
+              zh: '[b]新伙伴[/b]加入了冒险队伍！', // [1] missing {player} (zh)
+              ja: '{player}がパーティに加入した！', // [2] missing [b], [/b] (ja)
+              ko: '[b]{player}[/b] 님이 파티에 합류했습니다!'
+            }
+          },
+          {
+            key: 'shop.buy.confirm',
+            values: {
+              en: 'Buy %d x %s for {0} Gold?',
+              zh: '确定花费{0}金币购买%d个%s吗？',
+              ja: '{0}ゴールドで%sを%d個購入しますか？{1}', // [3] extra {1} (ja)
+              ko: '{0} 골드로 %s %s개를 구매하시겠습니까?' // [4] missing %d, extra %s (ko)
+            }
+          },
+          {
+            key: 'combat.crit.banner',
+            values: {
+              en: 'Dealt [color=#ff4400]{0}[/color] critical damage!',
+              zh: '造成了[color=#ff4400]{0}点暴击伤害！', // [5] missing [/color] (zh)
+              ja: '[color=#ff4400]{0}[/color]の会心ダメージを与えた！',
+              ko: '[color=#ff4400]{0}[/color] 치명타 피해를 입혔습니다!'
+            }
+          },
+
+          // --- Planted Length Expansion / Contraction (3 issues) ---
+          {
+            key: 'hud.prompt.dodge',
+            values: {
+              en: 'Dodge now!',
+              zh: '看准时机闪避！',
+              ja: '敵の攻撃に合わせてタイミングよく回避ボタンを押してかわそう！', // [1] 30/10 = 3.00x > 1.8x (ja)
+              ko: '지금 회피하세요!'
+            }
+          },
+          {
+            key: 'inv.action.equip',
+            values: {
+              en: 'Equip gear',
+              zh: '穿戴当前选中的装备',
+              ja: '選択装備を装着する',
+              ko: '선택한 장비를 현재 캐릭터의 슬롯에 즉시 장착합니다' // [2] 28/10 = 2.80x > 1.8x (ko)
+            }
+          },
+          {
+            key: 'sys.save.delete_warn',
+            values: {
+              en: 'Are you sure you want to permanently delete this save data?',
+              zh: '删档？', // [3] 3/59 = 0.05x < 0.4x (zh)
+              ja: 'このセーブデータを完全に削除しても本当によろしいですか？',
+              ko: '이 저장 데이터를 영구적으로 삭제하시겠습니까?'
+            }
+          },
+
+          // --- Planted Kinsoku & Spacing Violations (6 issues) ---
+          {
+            key: 'dlg.boss.castle_gate',
+            values: {
+              en: 'Entered Demon Castle.\nNo turning back.',
+              zh: '你已经踏入了魔王城的大门。\n现在再也没有退路了。',
+              ja: '魔王の城へ足を踏み入れた\n。もう後戻りはできない。', // [1] line-start 。 after \n (ja)
+              ko: '마왕의 성에 들어섰다.\n이제 돌이킬 수 없다.'
+            }
+          },
+          {
+            key: 'dlg.sage.prophecy',
+            values: {
+              en: 'The sage spoke:\n"The old flame lives."',
+              zh: '贤者低声说道「\n远古的圣火依然在熊熊燃烧。」', // [2] line-end 「 before \n (zh)
+              ja: '賢者は静かに語った。\n「いにしえの炎はまだ消えておらぬ」',
+              ko: '현자가 조용히 말했다.\n"고대의 불꽃은 살아 있다."'
+            }
+          },
+          {
+            key: 'loot.rare.sword',
+            values: {
+              en: 'Got Hero Blade! Attack power up!',
+              zh: '获得传说英雄之剑 ，攻击力大幅提升！', // [3] space before ， (zh)
+              ja: '英雄の剣を入手し、攻撃力が大幅に上昇した！',
+              ko: '영웅의 검을 획득하여 공격력이 상승했습니다!'
+            }
+          },
+          {
+            key: 'sys.save.done',
+            values: {
+              en: 'Game progress saved!',
+              zh: '当前游戏进度已成功保存！',
+              ja: 'セーブが正常に完了しました ！', // [4] space before ！ (ja)
+              ko: '게임 진행 상황이 저장되었습니다 !' // [5] space before ! (ko)
+            }
+          },
+          {
+            key: 'skill.learn.notice',
+            values: {
+              en: 'Learned a new sword skill.',
+              zh: '成功习得了全新的秘传剑术技能。',
+              ja: '新しい剣技スキルを習得した。',
+              ko: '새로운  검술 스킬을 습득했습니다.' // [6] double space (ko)
+            }
+          },
+
+          // --- Planted Control Char / Stray \r / Edge Whitespace (3 issues) ---
+          {
+            key: 'sys.cfg.saved',
+            values: {
+              en: 'Audio settings updated.',
+              zh: '  音频设置已更新。 ', // [1] leading & trailing whitespace (zh)
+              ja: 'オーディオ設定を更新しました。',
+              ko: '오디오 설정이 업데이트되었습니다.'
+            }
+          },
+          {
+            key: 'sys.load.dont_turn_off',
+            values: {
+              en: 'Saving data. Do not power off.',
+              zh: '正在保存游戏数据，请勿关闭主机电源。',
+              ja: 'セーブ中です。\r本体の電源を切らないでください。', // [2] stray \r (ja)
+              ko: '데이터 저장 중입니다. 전원을 끄지 마십시오.'
+            }
+          },
+          {
+            key: 'net.err.unstable',
+            values: {
+              en: 'Warning: Connection unstable.',
+              zh: '系统警告：当前服务器网络连接不稳定。',
+              ja: '警告：サーバーとの通信接続が不安定です。',
+              ko: '경고:\x07 서버 연결이 불안정합니다.' // [3] control char 0x07 (ko)
+            }
+          }
+        ]
+      };
+    }
+
+    if (typeof module !== 'undefined' && module.exports) {
+      module.exports = {
+        LITE_ROW_LIMIT,
+        ISSUE_TYPES,
+        ISSUE_LABELS,
+        getLangFamily,
+        isCJKLang,
+        charLength,
+        unescapeCell,
+        parseCSV,
+        parseJSONTable,
+        parseInput,
+        extractPlaceholders,
+        checkUntranslated,
+        checkPlaceholders,
+        checkLengthExpansion,
+        checkKinsoku,
+        checkWhitespaceAndControl,
+        checkEntry,
+        runQA,
+        escapeHTML,
+        issuesToCSV,
+        issuesToHTMLReport,
+        getSampleData
+      };
+    }
+  </script>
+
+  <script id="ui">
+    (function () {
+      'use strict';
+      if (typeof document === 'undefined') return;
+
+      const state = {
+        table: null,
+        datasetName: '',
+        qaResult: null,
+        filterType: 'all',
+        filterLang: 'all',
+        searchQuery: ''
+      };
+
+      const elDropzone = document.getElementById('dropzone');
+      const elFileInput = document.getElementById('fileInput');
+      const elBtnPick = document.getElementById('btnPickFile');
+      const elBtnSample = document.getElementById('btnSample');
+      const elBtnClear = document.getElementById('btnClear');
+      const elBtnExportCSV = document.getElementById('btnExportCSV');
+      const elBtnExportHTML = document.getElementById('btnExportHTML');
+      const elSourceLang = document.getElementById('sourceLangSelect');
+      const elMaxRatio = document.getElementById('maxRatioInput');
+      const elMinRatio = document.getElementById('minRatioInput');
+      const elDatasetMeta = document.getElementById('datasetMeta');
+      const elTruncNotice = document.getElementById('truncationNotice');
+      const elErrorNotice = document.getElementById('errorNotice');
+      const elSummaryStrip = document.getElementById('summaryStrip');
+      const elLangPills = document.getElementById('langPills');
+      const elSearchInput = document.getElementById('searchInput');
+      const elTbody = document.getElementById('issuesTbody');
+
+      function showError(msg) {
+        if (!msg) {
+          elErrorNotice.textContent = '';
+          elErrorNotice.classList.remove('visible');
+          return;
+        }
+        elErrorNotice.textContent = 'Import Error: ' + msg;
+        elErrorNotice.classList.add('visible');
+      }
+
+      // Render text safely while making invisible control/whitespace characters easy to spot
+      function formatInspectableText(str) {
+        if (str === undefined || str === null || str === '') {
+          return '<span class="vis-empty">(empty)</span>';
+        }
+        const s = String(str);
+        let out = '';
+        for (let i = 0; i < s.length; i++) {
+          const code = s.charCodeAt(i);
+          if (code === 13) {
+            out += '<span class="vis-marker">\\r</span>';
+          } else if (code === 10) {
+            out += '<span class="vis-nl">\\n</span>\n';
+          } else if (code === 9) {
+            out += '<span class="vis-marker">\\t</span>';
+          } else if (code < 32 || (code >= 0x7F && code <= 0x9F)) {
+            const hex = '\\x' + code.toString(16).toUpperCase().padStart(2, '0');
+            out += '<span class="vis-marker">' + hex + '</span>';
+          } else if (code === 32 && (i === 0 || i === s.length - 1 || s.charCodeAt(i - 1) === 32 || s.charCodeAt(i + 1) === 32)) {
+            out += '<span class="vis-marker" title="Space">&middot;</span>';
+          } else {
+            out += escapeHTML(s[i]);
+          }
+        }
+        return out;
+      }
+
+      function populateSourceSelect(languages, selected) {
+        elSourceLang.innerHTML = '';
+        languages.forEach(lang => {
+          const opt = document.createElement('option');
+          opt.value = lang;
+          opt.textContent = lang;
+          if (lang === selected) opt.selected = true;
+          elSourceLang.appendChild(opt);
+        });
+        elSourceLang.disabled = languages.length === 0;
+      }
+
+      function populateLangPills(qaResult) {
+        elLangPills.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'pill' + (state.filterLang === 'all' ? ' active' : '');
+        allBtn.dataset.filterLang = 'all';
+        allBtn.textContent = 'All Languages (' + qaResult.summary.total + ')';
+        elLangPills.appendChild(allBtn);
+
+        qaResult.targetLangs.forEach(lang => {
+          const count = qaResult.byLang[lang] || 0;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill' + (state.filterLang === lang ? ' active' : '');
+          btn.dataset.filterLang = lang;
+          btn.textContent = lang + ' (' + count + ')';
+          elLangPills.appendChild(btn);
+        });
+      }
+
+      function updateSummaryUI() {
+        const qa = state.qaResult;
+        const s = qa ? qa.summary : { total: 0, untranslated: 0, placeholder: 0, length: 0, kinsoku: 0, whitespace: 0 };
+        document.getElementById('count-all').textContent = s.total;
+        document.getElementById('count-untranslated').textContent = s.untranslated;
+        document.getElementById('count-placeholder').textContent = s.placeholder;
+        document.getElementById('count-length').textContent = s.length;
+        document.getElementById('count-kinsoku').textContent = s.kinsoku;
+        document.getElementById('count-whitespace').textContent = s.whitespace;
+
+        const cards = elSummaryStrip.querySelectorAll('.chip-card');
+        cards.forEach(card => {
+          card.classList.toggle('active', card.dataset.filterType === state.filterType);
+        });
+      }
+
+      function renderTable() {
+        if (!state.qaResult) {
+          elTbody.innerHTML =
+            '<tr><td colspan="6"><div class="empty-state">' +
+            '<h3>No Translation Data Loaded</h3>' +
+            '<p>Drop a CSV or JSON localization table above, or click <strong>Load Sample Data</strong> to inspect realistic game strings.</p>' +
+            '</div></td></tr>';
+          return;
+        }
+
+        const q = state.searchQuery.trim().toLowerCase();
+        const filtered = state.qaResult.issues.filter(it => {
+          if (state.filterType !== 'all' && it.type !== state.filterType) return false;
+          if (state.filterLang !== 'all' && it.lang !== state.filterLang) return false;
+          if (q) {
+            const hay = (it.key + '\n' + it.lang + '\n' + it.detail + '\n' + it.source + '\n' + it.target).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          elTbody.innerHTML =
+            '<tr><td colspan="6"><div class="empty-state">' +
+            '<h3>No Matching Issues</h3>' +
+            '<p>' + (state.qaResult.summary.total === 0
+              ? 'All checked rows passed QA with zero warnings!'
+              : 'No issues match the active filter criteria.') + '</p>' +
+            '</div></td></tr>';
+          return;
+        }
+
+        const html = filtered.map(it => (
+          '<tr>' +
+            '<td class="col-key" title="' + escapeHTML(it.key) + '">' + escapeHTML(it.key) + '</td>' +
+            '<td class="col-lang">' + escapeHTML(it.lang) + '</td>' +
+            '<td><span class="type-badge type-' + escapeHTML(it.type) + '">' + escapeHTML(ISSUE_LABELS[it.type] || it.type) + '</span></td>' +
+            '<td class="col-detail">' + escapeHTML(it.detail) + '</td>' +
+            '<td class="col-text">' + formatInspectableText(it.source) + '</td>' +
+            '<td class="col-text">' + formatInspectableText(it.target) + '</td>' +
+          '</tr>'
+        )).join('');
+
+        elTbody.innerHTML = html;
+      }
+
+      function executeQA() {
+        if (!state.table) return;
+        const maxRatio = parseFloat(elMaxRatio.value) || 1.8;
+        const minRatio = parseFloat(elMinRatio.value) || 0.4;
+        const sourceLang = elSourceLang.value || state.table.languages[0];
+
+        state.qaResult = runQA(state.table, {
+          sourceLang,
+          maxRatio,
+          minRatio,
+          rowLimit: LITE_ROW_LIMIT
+        });
+
+        if (state.filterLang !== 'all' && state.qaResult.targetLangs.indexOf(state.filterLang) === -1) {
+          state.filterLang = 'all';
+        }
+
+        if (state.qaResult.truncated) {
+          elTruncNotice.innerHTML =
+            '<span><strong>Lite Edition Limit Reached:</strong> Dataset contains <strong>' +
+            state.qaResult.totalRows + '</strong> rows. Checked first <strong>' +
+            state.qaResult.processedRows + '</strong> rows (<code>LITE_ROW_LIMIT = ' +
+            LITE_ROW_LIMIT + '</code>). Full Edition removes all row limits.</span>';
+          elTruncNotice.classList.add('visible');
+        } else {
+          elTruncNotice.classList.remove('visible');
+          elTruncNotice.textContent = '';
+        }
+
+        elDatasetMeta.innerHTML =
+          '<span>Dataset: <strong>' + escapeHTML(state.datasetName) + '</strong></span>' +
+          '<span>Format: <strong>' + escapeHTML(state.table.format.toUpperCase()) + '</strong></span>' +
+          '<span>Rows: <strong>' + state.qaResult.processedRows + ' / ' + state.qaResult.totalRows + '</strong></span>' +
+          '<span>Languages: <strong>' + escapeHTML(state.table.languages.join(', ')) + '</strong></span>';
+
+        elBtnClear.disabled = false;
+        elBtnExportCSV.disabled = false;
+        elBtnExportHTML.disabled = false;
+
+        updateSummaryUI();
+        populateLangPills(state.qaResult);
+        renderTable();
+      }
+
+      function loadTable(table, name) {
+        showError('');
+        if (!table.languages || table.languages.length < 2) {
+          showError('Table must include at least 2 language columns (1 source + 1 target).');
+          return;
+        }
+        state.table = table;
+        state.datasetName = name;
+        state.filterType = 'all';
+        state.filterLang = 'all';
+        populateSourceSelect(table.languages, table.languages[0]);
+        executeQA();
+      }
+
+      function handleFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = parseInput(String(ev.target.result || ''), file.name);
+            loadTable(parsed, file.name);
+          } catch (err) {
+            showError(err && err.message ? err.message : String(err));
+          }
+        };
+        reader.onerror = function () {
+          showError('Could not read the selected file.');
+        };
+        reader.readAsText(file, 'UTF-8');
+      }
+
+      function downloadBlob(content, mimeType, filename) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Event listeners
+      elBtnSample.addEventListener('click', function () {
+        loadTable(getSampleData(), 'Sample RPG Strings (Chronicles of Aethelgard)');
+      });
+
+      elBtnPick.addEventListener('click', function (e) {
+        e.stopPropagation();
+        elFileInput.value = '';
+        elFileInput.click();
+      });
+
+      elDropzone.addEventListener('click', function (e) {
+        if (e.target === elBtnClear || e.target === elBtnPick) return;
+        elFileInput.value = '';
+        elFileInput.click();
+      });
+
+      elDropzone.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          elFileInput.value = '';
+          elFileInput.click();
+        }
+      });
+
+      elFileInput.addEventListener('change', function () {
+        if (elFileInput.files && elFileInput.files[0]) {
+          handleFile(elFileInput.files[0]);
+        }
+      });
+
+      elDropzone.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        elDropzone.classList.add('dragover');
+      });
+
+      elDropzone.addEventListener('dragleave', function () {
+        elDropzone.classList.remove('dragover');
+      });
+
+      elDropzone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        elDropzone.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      elBtnClear.addEventListener('click', function (e) {
+        e.stopPropagation();
+        state.table = null;
+        state.datasetName = '';
+        state.qaResult = null;
+        state.filterType = 'all';
+        state.filterLang = 'all';
+        state.searchQuery = '';
+        elSearchInput.value = '';
+        elSourceLang.innerHTML = '<option value="">— Load data first —</option>';
+        elSourceLang.disabled = true;
+        elBtnClear.disabled = true;
+        elBtnExportCSV.disabled = true;
+        elBtnExportHTML.disabled = true;
+        elTruncNotice.classList.remove('visible');
+        showError('');
+        elDatasetMeta.innerHTML = '<span>Status: <strong>No dataset loaded</strong></span><span>Lite Limit: <strong>' + LITE_ROW_LIMIT + ' rows</strong></span>';
+        elLangPills.innerHTML = '<button type="button" class="pill active" data-filter-lang="all">All Languages</button>';
+        updateSummaryUI();
+        renderTable();
+      });
+
+      elSourceLang.addEventListener('change', executeQA);
+      elMaxRatio.addEventListener('input', executeQA);
+      elMinRatio.addEventListener('input', executeQA);
+
+      elSummaryStrip.addEventListener('click', function (e) {
+        const card = e.target.closest('.chip-card');
+        if (!card) return;
+        state.filterType = card.dataset.filterType || 'all';
+        updateSummaryUI();
+        renderTable();
+      });
+
+      elLangPills.addEventListener('click', function (e) {
+        const pill = e.target.closest('.pill');
+        if (!pill) return;
+        state.filterLang = pill.dataset.filterLang || 'all';
+        elLangPills.querySelectorAll('.pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.filterLang === state.filterLang);
+        });
+        renderTable();
+      });
+
+      elSearchInput.addEventListener('input', function () {
+        state.searchQuery = elSearchInput.value;
+        renderTable();
+      });
+
+      elBtnExportCSV.addEventListener('click', function () {
+        if (!state.qaResult) return;
+        const csv = issuesToCSV(state.qaResult);
+        downloadBlob(csv, 'text/csv;charset=utf-8', 'cjk-locqa-issues.csv');
+      });
+
+      elBtnExportHTML.addEventListener('click', function () {
+        if (!state.qaResult) return;
+        const html = issuesToHTMLReport(state.qaResult, state.datasetName);
+        downloadBlob(html, 'text/html;charset=utf-8', 'cjk-locqa-report.html');
+      });
+    })();
+  </script>
+</body>
+</html>
