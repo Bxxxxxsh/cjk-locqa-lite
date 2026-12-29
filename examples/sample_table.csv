@@ -1,0 +1,9 @@
+keys,en,zh,ja,ko
+QUEST_DONE,"Quest complete.\nReturn to town.","任务完成\n。返回城镇","クエスト完了\n。町へ戻ろう","퀘스트 완료\n마을로 돌아가세요"
+GOLD_GAIN,"You found {0} gold!","你找到了金币！","{0}ゴールドを手に入れた！","{0} 골드를 찾았습니다!"
+HP_LABEL,"HP {0}/{1}","生命 {0}/{1}","HP {0}/{1}","체력 {0}/{1}"
+BTN_CONFIRM,"Confirm","确认","確認","확인"
+SKILL_HEAL_DESC,"Heal 50 HP and clear poison","恢复50点生命并解除中毒状态","仲間のHPを50回復して、毒状態も取り除く。","HP를 50 회복하고 독 상태를 해제합니다"
+WARN_COLOR,"[color=red]Danger![/color]","[color=red]危险！","[color=red]危険！[/color]","[color=red]위험![/color]"
+GREETING,"Welcome, {name}!","欢迎，{name}！","ようこそ、{name}さん！","환영합니다, {name}님!"
+SAVE_HINT,"Press  S  to save","按 S 保存","Sキーでセーブ","S 키를 눌러  저장"
