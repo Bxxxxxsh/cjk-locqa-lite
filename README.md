@@ -85,3 +85,12 @@ itself contains no AI and makes no network calls; checks are deterministic.
 MIT — see [LICENSE](LICENSE). Use it in commercial projects freely.
 The full version on itch.io is under its own license (unlimited
 personal/commercial projects, no redistribution/resale).
+
+## Godot editor plugin (Lite)
+
+This repo also contains the free Godot 4 editor plugin edition in
+`addons/cjk_locqa_lite/`: copy that folder into your project's `addons/`
+folder and enable **CJK LocQA Lite** in Project Settings -> Plugins.
+It runs the kinsoku/spacing and placeholder/BBCode checks in an editor
+dock with CSV report export, 100% offline. See
+`addons/cjk_locqa_lite/README.md` for details and honest limits.

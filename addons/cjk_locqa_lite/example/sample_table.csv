@@ -1,0 +1,11 @@
+keys,en,zh,ja,ko
+ui.start,Start Game,开始游戏,ゲームスタート,게임 시작
+ui.continue,"Continue, hero!",继续冒险吧，\n勇者！,冒険を続けよう\n、勇者！,"모험을 계속하세요, 용사여!"
+msg.heal,Restored {0} HP.,恢复了生命。,{0}HP回復した。,{0} HP를 회복했습니다.
+msg.item,You got [b]{item}[/b].,你获得了「\n[b]{item}[/b]」,[b]{item}[/b]を手に入れた。,[b]{item}[/b]을(를) 획득했습니다 .
+msg.level,Level {level} reached!,等级{level}达成！,レベル{level}に到達！,레벨  {level} 달성! {bonus}
+quest.desc,Find the lost sword in the old ruins.,在古老的遗迹中寻找失落的剑。,古い遺跡の奥深くに眠る伝説の失われた剣を見つけ出し、王国の騎士団長に届けてください。,오래된 유적에서 잃어버린 검을 찾으세요.
+ui.equip,Equip {0},装备 {0} 🗡,{0}を装備,{0} 장착
+ui.save,Save the game?,要保存游戏吗？,セーブしますか？,저장하시겠습니까?
+ui.damage,%1$s deals %2$d damage,%1$s造成了%2$d点伤害,%1$sは%2$dダメージを与えた,%1$s이(가) %d 피해를 입혔습니다.
+ui.new,New!,新！,,신규!
