@@ -9,6 +9,8 @@ offline HTML file — no install, no account, no network calls. Open
 `index.html`, drop in your Godot translation CSV or JSON, read the report.
 You can hand the same file to translators who don't use Godot.
 
+**Try it in your browser (no download): https://bxxxxxsh.github.io/cjk-locqa-lite/**
+
 ![Demo](docs/demo.gif)
 
 ## What it checks (Chinese / Japanese / Korean)
