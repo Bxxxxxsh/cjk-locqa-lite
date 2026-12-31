@@ -4,12 +4,12 @@ A translator drops `{0}` and the gold count silently disappears in Chinese.
 A manual `\n` puts `。` at the start of a Japanese line. A Korean string has
 double spaces nobody notices until a player screenshots it.
 
-**CJK LocQA Lite** catches those table bugs before you ship. It is a single
-offline HTML file — no install, no account, no network calls. Open
-`index.html`, drop in your Godot translation CSV or JSON, read the report.
-You can hand the same file to translators who don't use Godot.
-
-**Try it in your browser (no download): https://bxxxxxsh.github.io/cjk-locqa-lite/**
+**CJK LocQA Lite** is a last-mile pre-ship check for translated Godot
+string tables. It does not generate translations — it catches string-table
+bugs that fail a release check before you ship. It is a single offline HTML
+file — no install, no account, no network calls. Open `index.html`, drop in
+your Godot translation CSV or JSON, read the report. You can hand the same
+file to translators who don't use Godot.
 
 ![Demo](docs/demo.gif)
 
@@ -23,6 +23,8 @@ You can hand the same file to translators who don't use Godot.
 - **Placeholder & BBCode consistency** — per key, the multiset of `{0}`,
   `{name}`, `%s` / `%d` / `%1$s` / `%.1f`, `[b]`, `[color=...]` in each
   translation must match the source, regardless of word order.
+- **Empty target cells** — blank or whitespace-only target translations
+  where the source cell is non-empty, flagged as untranslated.
 - **Untranslated residue** — strings identical to the source, flagged for
   review.
 - **Length expansion/contraction** — per-string length ratios vs the source,
@@ -45,13 +47,15 @@ Lite limit: up to **500 rows** per table.
 
 ## Full version
 
-**The full version adds a Godot 4.3+ editor dock with missing-glyph
-scanning against your shipped font and kinsoku-safe overflow estimation,
-plus unlimited HTML5 rows: https://bxxxxxsh.itch.io/cjk-locqa-for-godot-html5-chinesejapanesekorean-translation-qa**
+**For the full last-mile pre-ship check inside Godot, the full version adds
+a Godot 4.3+ editor dock with missing-glyph scanning against your shipped
+font and kinsoku-safe overflow estimation, plus unlimited HTML5 rows:
+https://bxxxxxsh.itch.io/cjk-locqa-for-godot-html5-chinesejapanesekorean-translation-qa**
 
-In detail, the full **CJK LocQA** adds the parts a browser file can't do:
+Like Lite, the full **CJK LocQA** does not generate translations — it
+extends the pre-ship check to the release checks a browser file can't do:
 
-- **Godot 4.3+ editor dock** — run the checks inside your project.
+- **Godot 4.3+ editor dock** — run the pre-ship checks inside your project.
 - **Missing-glyph scan** — every character in your table tested against the
   font files you actually ship, fallbacks included (catches tofu `□`
   before your players do).
@@ -87,12 +91,3 @@ itself contains no AI and makes no network calls; checks are deterministic.
 MIT — see [LICENSE](LICENSE). Use it in commercial projects freely.
 The full version on itch.io is under its own license (unlimited
 personal/commercial projects, no redistribution/resale).
-
-## Godot editor plugin (Lite)
-
-This repo also contains the free Godot 4 editor plugin edition in
-`addons/cjk_locqa_lite/`: copy that folder into your project's `addons/`
-folder and enable **CJK LocQA Lite** in Project Settings -> Plugins.
-It runs the kinsoku/spacing and placeholder/BBCode checks in an editor
-dock with CSV report export, 100% offline. See
-`addons/cjk_locqa_lite/README.md` for details and honest limits.
